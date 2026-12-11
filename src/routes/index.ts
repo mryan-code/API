@@ -2,6 +2,7 @@ import { Request, Response, Router, NextFunction } from "express";
 import * as actions from "../actions";
 import * as models from "../models";
 import multer from "multer";
+import scheduleRoutes from "./schedule";
 import os from "os";
 
 const routes = Router();
@@ -253,5 +254,8 @@ routes.get("/get-picture-puzzle-image", async (req: Request, res: Response) => {
 	const Action = new actions.PortfolioAction(req, res, false);
 	await Action.Action();
 });
+
+// Scheduling (portfolio /schedule page; 503 until Google credentials are set)
+routes.use(scheduleRoutes);
 
 export default routes;
