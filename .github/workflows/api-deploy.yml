@@ -11,7 +11,7 @@ jobs:
     runs-on: 'ubuntu-26.04'
     env:
       DEPLOY_HOST: 'dev-domain.duckdns.org'
-      DEPLOY_PORT: '777'
+      DEPLOY_PORT: '333'
       DEPLOY_USERNAME: 'inkt'
       DEPLOY_PATH: '~/Personal/API'
       SSH_KEEPALIVE_OPTIONS: "-o ServerAliveInterval=30 -o ServerAliveCountMax=4 -o TCPKeepAlive=yes"
@@ -61,6 +61,7 @@ jobs:
             "$DEPLOY_USERNAME@$DEPLOY_HOST" \
             "SERVER_PORT='$SERVER_PORT' DEPLOY_PATH='$DEPLOY_PATH' bash -l -s" <<'REMOTE_COMMAND'
           set -euo pipefail
+          export PATH="$HOME/.nvm/versions/node/v22.21.1/bin:$PATH"
 
           echo "Checking for existing server process."
           deploy_path="${DEPLOY_PATH/#\~/$HOME}"
@@ -178,7 +179,7 @@ jobs:
               index($0, deploy_path) && /vue-cli-service(\.js)?[[:space:]]+serve/ && !/awk/ { print $1; next }
               index($0, deploy_path) && /npm([[:space:]]+run)?[[:space:]]+start/ && !/awk/ { print $1; next }
               index($0, deploy_path) && /node([[:space:]]+.*)?vue-cli-service(\.js)?[[:space:]]+serve/ && !/awk/ { print $1; next }
-              /dist\/index\.js/ && !/awk/ { print $1; next }
+              index($0, deploy_path) && /dist\/index\.js/ && !/awk/ { print $1; next }
               /storm_zero\/api/ && /npm([[:space:]]+run)?[[:space:]]+start/ && !/awk/ { print $1; next }
             ' | sort -u || true
           }
@@ -435,7 +436,7 @@ jobs:
             -o BatchMode=yes \
             -o PasswordAuthentication=no \
             "$DEPLOY_USERNAME@$DEPLOY_HOST" \
-            "bash -lc 'cd ${deploy_path} && rm -rf dist node_modules/.cache && echo Remote frontend caches cleared.'"
+            "bash -lc 'export PATH=/Users/inkt/.nvm/versions/node/v22.21.1/bin:\$PATH && cd ${deploy_path} && rm -rf dist node_modules/.cache && echo Remote frontend caches cleared.'"
 
       - name: NPM install
         run: |
@@ -453,7 +454,7 @@ jobs:
             -o BatchMode=yes \
             -o PasswordAuthentication=no \
             "$DEPLOY_USERNAME@$DEPLOY_HOST" \
-            "bash -lc 'cd ${deploy_path} && echo Running npm install. && npm install && echo npm install finished.'"
+            "bash -lc 'export PATH=/Users/inkt/.nvm/versions/node/v22.21.1/bin:\$PATH && cd ${deploy_path} && echo Running npm install. && npm install && echo npm install finished.'"
 
       # Run a test
       # - name: Run a test
@@ -492,7 +493,7 @@ jobs:
             -o BatchMode=yes \
             -o PasswordAuthentication=no \
             "$DEPLOY_USERNAME@$DEPLOY_HOST" \
-            "bash -lc 'cd ${deploy_path} && echo Running npm build. && npm run build && echo npm build finished.'"
+            "bash -lc 'export PATH=/Users/inkt/.nvm/versions/node/v22.21.1/bin:\$PATH && cd ${deploy_path} && echo Running npm build. && npm run build && echo npm build finished.'"
 
       # Start the server
       - name: Start the server
@@ -513,6 +514,7 @@ jobs:
             "$DEPLOY_USERNAME@$DEPLOY_HOST" \
             "SERVER_PORT='$SERVER_PORT' DEPLOY_PATH='$DEPLOY_PATH' bash -l -s" <<'REMOTE_COMMAND'
           set -euo pipefail
+          export PATH="$HOME/.nvm/versions/node/v22.21.1/bin:$PATH"
           deploy_path="${DEPLOY_PATH/#\~/$HOME}"
 
           # Use a login Bash shell so the HOST user's PATH includes npm during SSH deploys.
@@ -578,7 +580,7 @@ jobs:
             index($0, deploy_path) && /vue-cli-service(\.js)?[[:space:]]+serve/ && !/awk/ { print $1; next }
             index($0, deploy_path) && /npm([[:space:]]+run)?[[:space:]]+start/ && !/awk/ { print $1; next }
             index($0, deploy_path) && /node([[:space:]]+.*)?vue-cli-service(\.js)?[[:space:]]+serve/ && !/awk/ { print $1; next }
-            /dist\/index\.js/ && !/awk/ { print $1 }
+            index($0, deploy_path) && /dist\/index\.js/ && !/awk/ { print $1 }
           ' | sort -u || true)"
           if [ -n "$_leftover_pids" ]; then
             echo "Force-killing leftover node process(es): ${_leftover_pids}"
