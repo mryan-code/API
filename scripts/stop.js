@@ -77,7 +77,14 @@ function isPidInAppRoot(pid) {
 		const pidCwd = fs.realpathSync(`/proc/${pid}/cwd`);
 		return pidCwd === appRoot || pidCwd.startsWith(`${appRoot}${path.sep}`);
 	} catch (error) {
-		// Can't verify cwd (permissions or non-Linux); keep the PID as a stop candidate.
+		// macOS has no /proc; ask lsof for the process cwd instead.
+		const lsofOutput = runCommand("lsof", ["-a", "-p", String(pid), "-d", "cwd", "-Fn"]);
+		const cwdLine = lsofOutput.split(/\r?\n/).find(line => line.startsWith("n"));
+		if (cwdLine) {
+			const pidCwd = cwdLine.slice(1);
+			return pidCwd === appRoot || pidCwd.startsWith(`${appRoot}${path.sep}`);
+		}
+		// Can't verify cwd; keep the PID as a stop candidate.
 		return true;
 	}
 }
@@ -89,7 +96,7 @@ function getPidsFromCommandLine() {
 	return lines
 		.filter(
 			line =>
-				line.includes("dist/index.js") ||
+				line.includes(path.join(appRoot, "dist", "index.js")) ||
 				line.includes("npm run start"),
 		)
 		.map(line => line.trim().split(/\s+/)[0])
