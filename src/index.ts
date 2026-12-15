@@ -71,21 +71,21 @@ const startServer = async () => {
 				limit: 1,
 			});
 			if (userQuery) {
-				userQuery = (await functions.formatResults(userQuery, [
-					"user_id",
-				])) as types.KeyValue;
-				console.log(
-					util.inspect(
-						("login_token: Bearer " +
-							(await functions.generateJWT({
-								user_id: userQuery.user_id,
-								login_token: userQuery.login_token,
-							}))) as string,
-						false,
-						null,
-						true /* enable colors */,
-					),
-				);
+				// userQuery = (await functions.formatResults(userQuery, [
+				// 	"user_id",
+				// ])) as types.KeyValue;
+				// console.log(
+				// 	util.inspect(
+				// 		("login_token: Bearer " +
+				// 			(await functions.generateJWT({
+				// 				user_id: userQuery.user_id,
+				// 				login_token: userQuery.login_token,
+				// 			}))) as string,
+				// 		false,
+				// 		null,
+				// 		true /* enable colors */,
+				// 	),
+				// );
 			}
 		}
 
