@@ -17,7 +17,7 @@
 		"stop": "node scripts/stop.js",
 		"stop:pm2": "node scripts/stop-pm2.js",
 		"background": "node --disable-warning=ExperimentalWarning dist/index.js >> '/dev/null' 2>&1 &",
-		"dev": "nodemon --legacy-watch -e js,ts,json --watch 'src/**/*.ts' --watch 'src/**/*.js' --watch '*.json' --exec \"bash -lc 'clear; npm run copy-files && FORCE_COLOR=3 ts-node --disable-warning=ExperimentalWarning src/index.ts 2>&1 | ts \\\"[%Y-%m-%d %H:%M:%S]\\\"'\"",
+		"dev": "nodemon --legacy-watch -e js,ts,json --watch src --exec \"node scripts/restart-pm2.js\"",
 		"dev:setup": "node scripts/dev-setup.js",
 		"dev:test": "node scripts/dev-test-setup.js",
 		"start:test": "node scripts/start-test-setup.js",
@@ -27,7 +27,8 @@
 		"ngrok": "ngrok http http://localhost:9876",
 		"test": "jest --maxWorkers=25%",
 		"test:watch": "jest --watch",
-		"test:coverage": "jest --coverage"
+		"test:coverage": "jest --coverage",
+		"dev:tsnode": "nodemon --legacy-watch -e js,ts,json --watch 'src/**/*.ts' --watch 'src/**/*.js' --watch '*.json' --exec \"bash -lc 'clear; npm run copy-files && FORCE_COLOR=3 ts-node --disable-warning=ExperimentalWarning src/index.ts 2>&1 | ts \\\"[%Y-%m-%d %H:%M:%S]\\\"'\""
 	},
 	"dependencies": {
 		"@fingerprintjs/fingerprintjs": "^5.2.0",

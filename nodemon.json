@@ -1,1 +1,0 @@
-{"events":{"restart":"node scripts/restart-pm2.js"}}
