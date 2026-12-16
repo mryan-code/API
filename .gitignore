@@ -27,3 +27,4 @@ temp
 certificates/*
 .freebuff
 models/*
+deploy-start.log

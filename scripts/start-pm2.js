@@ -5,8 +5,6 @@ const { execFileSync } = require("child_process");
 const { loadProjectEnv } = require("./utils/loadProjectEnv");
 
 const appRoot = path.resolve(__dirname, "..");
-const deployLogPath = path.join(appRoot, "deploy-start.log");
-
 // Load PM2_APP from project .env, including when the login shell exported an empty value.
 loadProjectEnv();
 
@@ -29,11 +27,6 @@ try {
 			appRoot,
 			"--time",
 			"--update-env",
-			"--merge-logs",
-			"--output",
-			deployLogPath,
-			"--error",
-			deployLogPath,
 			"-f",
 		],
 		{
