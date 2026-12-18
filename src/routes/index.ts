@@ -255,6 +255,11 @@ routes.get("/get-picture-puzzle-image", async (req: Request, res: Response) => {
 	await Action.Action();
 });
 
+routes.get("/get-data-viz", async (req: Request, res: Response) => {
+	const Action = new actions.PortfolioAction(req, res, false);
+	await Action.Action();
+});
+
 // Scheduling (portfolio /schedule page; 503 until Google credentials are set)
 routes.use(scheduleRoutes);
 

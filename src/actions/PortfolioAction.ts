@@ -27,6 +27,9 @@ class PortfolioAction extends GenericAction {
 			case "get-picture-puzzle-image":
 				await this.getPicturePuzzleImage();
 				break;
+			case "get-data-viz":
+				await this.getDataViz();
+				break;
 			case "upload-picture-puzzle-image":
 				await this.uploadPicturePuzzleImage();
 				break;
@@ -87,6 +90,25 @@ class PortfolioAction extends GenericAction {
 			this.success = false;
 			this.message.push("Failed to retrieve picture puzzle images");
 		}
+	};
+
+	getDataViz = async (): Promise<any> => {
+		await models.DataViz.sync();
+		const seed: Record<string, [string, number][]> = {
+			submitted: [["Nov 2",1],["Nov 9",3],["Nov 16",2],["Nov 23",10],["Nov 30",37],["Dec 7",10]],
+			screened: [["Oct 12",34],["Oct 19",25],["Oct 26",53],["Nov 2",86],["Nov 9",96],["Nov 16",103],["Nov 23",132],["Nov 30",146],["Dec 7",79]],
+			platform: [["Greenhouse",16],["Ashby",15],["Other",14],["Email",6],["LinkedIn",5],["Rippling",3],["Lever",2],["Workday",2]],
+			salary: [["75\u2013100",3],["100\u2013125",18],["125\u2013150",35],["150\u2013175",83],["175\u2013200",81],["200\u2013225",31],["225\u2013250",16],["250+",19]],
+		};
+		if ((await models.DataViz.count()) === 0) {
+			const rows = Object.entries(seed).flatMap(([series, points]) =>
+				points.map(([label, value], sort_order) => ({ series, label, value, sort_order })));
+			await models.DataViz.bulkCreate(rows as any);
+		}
+		const rows = await models.DataViz.findAll({ where: { deleted: 0 }, order: [["series","ASC"],["sort_order","ASC"]] });
+		this.success = true;
+		this.message.push("Data viz retrieved successfully");
+		this.results = await functions.formatResults(rows as any);
 	};
 
 	uploadPicturePuzzleImage = async (): Promise<any> => {

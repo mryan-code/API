@@ -45,7 +45,9 @@ const startDB = async function (): Promise<types.KeyValue> {
 				},
 			});
 			(globalThis as unknown as types.KeyValue).sequelize = sequelize;
-			returnValue.value = { colour: data.successColour, status: true };
+			models.initDataViz((globalThis as unknown as types.KeyValue).sequelize);
+
+	returnValue.value = { colour: data.successColour, status: true };
 		} else {
 			const missingKeys: string[] = [];
 			if (!dbUser) {
