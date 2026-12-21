@@ -100,14 +100,13 @@ const initModels = async function (): Promise<types.KeyValue> {
 		models.initUserRole(
 			(globalThis as unknown as types.KeyValue).sequelize,
 		);
-		models.User.belongsToMany(models.Role, {
-			through: models.UserRole,
-			foreignKey: "user_id",
-			sourceKey: "id",
+		// Unified tbl_user.role is the role; tbl_user_role is kept dead.
+		models.User.belongsTo(models.Role, {
+			foreignKey: "role",
+			targetKey: "id",
 		});
-		models.Role.belongsToMany(models.User, {
-			through: models.UserRole,
-			foreignKey: "role_id",
+		models.Role.hasMany(models.User, {
+			foreignKey: "role",
 			sourceKey: "id",
 		});
 		// Bug fix: add direct UserRole associations so includes can target UserRole without eager-load errors.

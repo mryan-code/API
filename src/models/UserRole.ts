@@ -20,7 +20,7 @@ export const initUserRole = (sequelize: Sequelize) => {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				references: {
-					model: "tbluser",
+					model: "tbl_user",
 					key: "id",
 				},
 			},
@@ -28,11 +28,12 @@ export const initUserRole = (sequelize: Sequelize) => {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				references: {
-					model: "tblrole",
+					model: "tbl_role",
 					key: "id",
 				},
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -44,7 +45,7 @@ export const initUserRole = (sequelize: Sequelize) => {
 				singular: "UserRole",
 				plural: "UserRole",
 			},
-			tableName: "tbluser_role",
+			tableName: "tbl_user_role",
 			timestamps: false,
 			indexes: [
 				{

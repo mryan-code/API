@@ -25,11 +25,12 @@ export const initUserGuideline = (sequelize: Sequelize) => {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				references: {
-					model: "tbluser",
+					model: "tbl_user",
 					key: "id",
 				},
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -48,7 +49,7 @@ export const initUserGuideline = (sequelize: Sequelize) => {
 				singular: "UserGuideline",
 				plural: "UserGuideline",
 			},
-			tableName: "tbluser_guideline",
+			tableName: "tbl_user_guideline",
 			timestamps: false,
 			indexes: [
 				{

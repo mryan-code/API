@@ -30,11 +30,12 @@ export const initUserP2 = (sequelize: Sequelize) => {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				references: {
-					model: "tbluser",
+					model: "tbl_user",
 					key: "id",
 				},
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -53,7 +54,7 @@ export const initUserP2 = (sequelize: Sequelize) => {
 				singular: "UserP2",
 				plural: "UserP2",
 			},
-			tableName: "tbluser_p2",
+			tableName: "tbl_user_p2",
 			timestamps: false,
 			indexes: [
 				{

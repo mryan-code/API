@@ -15,6 +15,10 @@ async function updateUser(context: types.HelperContext, user: types.KeyValue, lo
 	context = functions.initializeContext(context, user);
 	try {
 		delete user.login_token;
+		delete user.password;
+		delete user.password_hash;
+		delete user.role;
+		delete user.id;
 		const result = await models.User.update(user, {
 				where: {
 					id: { [Op.eq]: user.user_id },

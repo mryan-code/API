@@ -22,13 +22,13 @@ import { KokoroTTS } from "kokoro-js";
 // Sessions now stay warm in memory:
 // - /load (or the first /chat) creates a session once, keyed by
 //   "user_id:conversation" — the conversation name doubles as the
-//   tbluser_conversation_subject.subject the transcript is stored under,
+//   tbl_user_conversation_subject.subject the transcript is stored under,
 //   and defaults to "main" (mirroring the frontend's WSS channel names).
 // - The model itself is loaded once and shared; each session owns its own
 //   context + sequence, so its KV cache stays warm between requests.
 // - Prompts on one session are serialized through a per-session promise
 //   queue: a sequence cannot run two generations at the same time.
-// - Every exchange is persisted to tbluser_conversation_content. When a
+// - Every exchange is persisted to tbl_user_conversation_content. When a
 //   session is (re)created, the stored transcript is replayed into the new
 //   session with setChatHistory, so a restart or an eviction costs one
 //   re-evaluation, not the conversation.

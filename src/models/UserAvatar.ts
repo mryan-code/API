@@ -58,7 +58,7 @@ export const initUserAvatar = (sequelize: Sequelize) => {
 				allowNull: true,
 				defaultValue: 50,
 			},
-			persona_quirky_convensional: {
+			persona_quirky_conventional: {
 				type: DataTypes.INTEGER,
 				allowNull: true,
 				defaultValue: 50,
@@ -82,11 +82,12 @@ export const initUserAvatar = (sequelize: Sequelize) => {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				references: {
-					model: "tbluser",
+					model: "tbl_user",
 					key: "id",
 				},
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -117,7 +118,7 @@ export const initUserAvatar = (sequelize: Sequelize) => {
 				singular: "UserAvatar",
 				plural: "UserAvatar",
 			},
-			tableName: "tbluser_avatar",
+			tableName: "tbl_api_user_avatar",
 			timestamps: false,
 			indexes: [
 				{

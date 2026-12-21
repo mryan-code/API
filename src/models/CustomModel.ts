@@ -42,11 +42,12 @@ export const initCustomModel = (sequelize: Sequelize) => {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				references: {
-					model: "tbluser",
+					model: "tbl_user",
 					key: "id",
 				},
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -65,7 +66,7 @@ export const initCustomModel = (sequelize: Sequelize) => {
 				singular: "CustomModel",
 				plural: "CustomModels",
 			},
-			tableName: "tblcustom_model",
+			tableName: "tbl_custom_model",
 			timestamps: false,
 			indexes: [
 				{

@@ -25,11 +25,12 @@ export const initUserConversationSubject = (sequelize: Sequelize) => {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				references: {
-					model: "tbluser",
+					model: "tbl_user",
 					key: "id",
 				},
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -48,7 +49,7 @@ export const initUserConversationSubject = (sequelize: Sequelize) => {
 				singular: "UserConversationSubject",
 				plural: "UserConversationSubject",
 			},
-			tableName: "tbluser_conversation_subject",
+			tableName: "tbl_user_conversation_subject",
 			timestamps: false,
 			indexes: [
 				{

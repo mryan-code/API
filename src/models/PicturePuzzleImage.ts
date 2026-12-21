@@ -31,11 +31,12 @@ export const initPicturePuzzleImage = (sequelize: Sequelize) => {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				references: {
-					model: "tbluser",
+					model: "tbl_user",
 					key: "id",
 				},
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -54,7 +55,7 @@ export const initPicturePuzzleImage = (sequelize: Sequelize) => {
 				singular: "PicturePuzzleImage",
 				plural: "PicturePuzzleImage",
 			},
-			tableName: "tblpicture_puzzle_image",
+			tableName: "tbl_picture_puzzle_image",
 			timestamps: false,
 			indexes: [
 				{

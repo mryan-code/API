@@ -33,6 +33,7 @@ export const initGlobalRule = (sequelize: Sequelize) => {
 				defaultValue: 1,
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -51,7 +52,7 @@ export const initGlobalRule = (sequelize: Sequelize) => {
 				singular: "GlobalRule",
 				plural: "GlobalRule",
 			},
-			tableName: "tblglobal_rule",
+			tableName: "tbl_global_rule",
 			timestamps: false,
 			indexes: [
 				{

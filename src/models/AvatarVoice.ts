@@ -31,6 +31,7 @@ export const initAvatarVoice = (sequelize: Sequelize) => {
 				allowNull: false,
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -49,7 +50,7 @@ export const initAvatarVoice = (sequelize: Sequelize) => {
 				singular: "AvatarVoice",
 				plural: "AvatarVoice",
 			},
-			tableName: "tblavatar_voice",
+			tableName: "tbl_avatar_voice",
 			timestamps: false,
 			indexes: [
 				{

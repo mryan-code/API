@@ -23,11 +23,13 @@ export const initRole = (sequelize: Sequelize) => {
 				allowNull: false,
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
 			},
 			modified: {
+				field: "updated_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -53,7 +55,7 @@ export const initRole = (sequelize: Sequelize) => {
 				singular: "Role",
 				plural: "Role",
 			},
-			tableName: "tblrole",
+			tableName: "tbl_role",
 			timestamps: false,
 			indexes: [
 				{

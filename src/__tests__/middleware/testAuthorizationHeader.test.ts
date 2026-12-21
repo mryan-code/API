@@ -61,11 +61,18 @@ describe("testAuthorizationHeader", () => {
 
 		(functions.verifyJWT as jest.Mock).mockResolvedValue(true);
 		(functions.decodeJWT as jest.Mock).mockResolvedValue({
+			sub: "11",
 			user_id: 11,
+			email: "user@example.com",
+			role: 3,
 			login_token: "decoded-token",
 		});
 		(models.User.findOne as jest.Mock).mockResolvedValue({
-			login_token: "encrypted-login-token",
+			id: 11,
+			email: "user@example.com",
+			role: 3,
+			deleted: 0,
+			login_token: "decoded-token",
 		});
 		(functions.decryptHash as jest.Mock).mockResolvedValue("decoded-token");
 

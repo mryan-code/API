@@ -20,7 +20,10 @@ const send = async function (
 
 				if (user) {
 					const jwtToken: string = await functions.generateJWT({
+						sub: user_id.toString(),
 						user_id: user_id.toString(),
+						email: user.email,
+						role: user.role ?? 3,
 						login_token: user.login_token,
 					});
 					if (jwtToken) {
@@ -69,21 +72,10 @@ async function sendWebsocket(
 				//get all managers, supervisors, and admins from the database unfinished
 				let dbUsers: types.KeyValue[] = await models.User.findAll({
 					attributes: [["id", "user_id"]],
-					include: [
-						{
-							model: models.Role,
-							where: {
-								auth_level: {
-									[Op.in]: [1, 2, 3],
-								},
-							},
-							required: true,
-							through: {
-								attributes: [],
-							},
-							attributes: [],
-						},
-					],
+					where: {
+						role: { [Op.in]: [1, 2] },
+						deleted: { [Op.eq]: 0 },
+					},
 				});
 				if (dbUsers.length > 0) {
 					dbUsers = (await functions.formatResults(

@@ -36,13 +36,11 @@ async function getSettings(
 				"email",
 				"timezone",
 				"setup_complete",
+				"role",
 			],
 			include: [
 				{
 					model: models.Role,
-					through: {
-						attributes: [],
-					},
 					required: false,
 					attributes: ["name", ["id", "role_id"], "auth_level"],
 					where: {

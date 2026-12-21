@@ -64,6 +64,7 @@ class UserAction extends GenericAction {
 				"last_name",
 				"deleted",
 				"timezone",
+				"role",
 			],
 		};
 
@@ -123,9 +124,6 @@ class UserAction extends GenericAction {
 			include: [
 				{
 					model: models.Role,
-					through: {
-						attributes: [],
-					},
 					attributes: [["id", "role_id"]],
 					required: false,
 					where: {

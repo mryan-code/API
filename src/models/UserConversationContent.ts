@@ -27,7 +27,7 @@ export const initUserConversationContent = (sequelize: Sequelize) => {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				references: {
-					model: "tbluser",
+					model: "tbl_user",
 					key: "id",
 				},
 			},
@@ -35,11 +35,12 @@ export const initUserConversationContent = (sequelize: Sequelize) => {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				references: {
-					model: "tbluser_conversation_subject",
+					model: "tbl_user_conversation_subject",
 					key: "id",
 				},
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -64,7 +65,7 @@ export const initUserConversationContent = (sequelize: Sequelize) => {
 				singular: "UserConversationContent",
 				plural: "UserConversationContent",
 			},
-			tableName: "tbluser_conversation_content",
+			tableName: "tbl_user_conversation_content",
 			timestamps: false,
 			indexes: [
 				{

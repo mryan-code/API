@@ -6,7 +6,7 @@ export class Prompt extends Model {
 	declare prompt: string;
 	declare response: string;
 	declare mime_type: string;
-	declare base64: string;
+	declare base_64: string;
 	declare user_id: number;
 	declare created: Date;
 	declare deleted: number;
@@ -30,21 +30,22 @@ export const initPrompt = (sequelize: Sequelize) => {
 			},
 			mime_type: {
 				type: DataTypes.STRING,
-				allowNull: false,
+				allowNull: true,
 			},
-			base64: {
+			base_64: {
 				type: DataTypes.TEXT,
-				allowNull: false,
+				allowNull: true,
 			},
 			user_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				references: {
-					model: "tbluser",
+					model: "tbl_user",
 					key: "id",
 				},
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -63,7 +64,7 @@ export const initPrompt = (sequelize: Sequelize) => {
 				singular: "Prompt",
 				plural: "Prompt",
 			},
-			tableName: "tblprompt",
+			tableName: "tbl_prompt",
 			timestamps: false,
 			indexes: [
 				{

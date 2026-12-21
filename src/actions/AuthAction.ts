@@ -26,15 +26,10 @@ class AuthAction extends GenericAction {
 				let verifyQuery: types.KeyValue | null =
 					await models.User.findOne({
 						subQuery: false,
-						attributes: ["id", "login_token", "email"],
+						attributes: ["id", "login_token", "email", "role", "password"],
 						where: {
-							email: { [Op.eq]: this.parameters.email },
+							email: { [Op.eq]: String(this.parameters.email).toLowerCase() },
 							deleted: { [Op.eq]: 0 },
-							password: {
-								[Op.eq]: await functions.encrypt(
-									this.parameters.password,
-								),
-							},
 						},
 						limit: 1,
 						logging: (sql: string) => {
@@ -51,7 +46,14 @@ class AuthAction extends GenericAction {
 						},
 					});
 
-				if (verifyQuery) {
+				if (
+					verifyQuery &&
+					typeof this.parameters.password === "string" &&
+					(await functions.verifyPassword(
+						this.parameters.password,
+						verifyQuery.password,
+					))
+				) {
 					verifyQuery = (await functions.formatResults(
 						verifyQuery,
 					)) as types.KeyValue;
@@ -64,7 +66,10 @@ class AuthAction extends GenericAction {
 					updateObject.auth_code_expires = null;
 					updateObject.login_token = newToken;
 					const jwtToken = await functions.generateJWT({
+						sub: verifyQuery.id.toString(),
 						user_id: verifyQuery.id.toString(),
+						email: verifyQuery.email,
+						role: verifyQuery.role ?? 3,
 						login_token: await functions.encryptHash(
 							newToken.toString(),
 						),
@@ -128,31 +133,37 @@ class AuthAction extends GenericAction {
 		}
 	};
 	logoutAuth = async () => {
-		if (await functions.verifyJWT(this.parameters.user_jwt)) {
+		const verified = await functions.verifyJWT(this.parameters.user_jwt);
+		if (verified) {
 			const decodedToken: types.KeyValue | undefined =
 				await functions.decodeJWT(this.parameters.user_jwt);
 			if (decodedToken) {
-				const logoutQuery = await models.User.findOne({
+				const user = await models.User.findOne({
 					subQuery: false,
 					raw: true,
 					nest: true,
-					where: {
-						id: { [Op.eq]: decodedToken.user_id },
-						login_token: {
-							[Op.eq]: await functions.decryptHash(
-								decodedToken.login_token,
-							),
-						},
-					},
+					attributes: ["id", "email", "role", "deleted", "login_token"],
+					where: { id: { [Op.eq]: decodedToken.user_id } },
 					limit: 1,
-					logging: (sql: string) => {
-						this.queries.push(sql.toString());
-					},
 				});
-				if (logoutQuery && Object.keys(logoutQuery).length > 0) {
-					// // insert login log
+				const loginTokenOk =
+					!decodedToken.login_token ||
+					(user &&
+						user.login_token ===
+							(await functions.decryptHash(decodedToken.login_token)));
+				if (
+					user &&
+					user.deleted === 0 &&
+					user.email === decodedToken.email &&
+					Number(user.role) === Number(decodedToken.role) &&
+					loginTokenOk
+				) {
+					await models.User.update(
+						{ login_token: null },
+						{ where: { id: { [Op.eq]: user.id } } },
+					);
 					this.sqlObject = {};
-					this.sqlObject.user_id = this.parameters.user_id;
+					this.sqlObject.user_id = user.id;
 					this.sqlObject.user_date = this.parameters.user_date;
 					this.sqlObject.action = 2;
 					await models.Login.create(this.sqlObject, {
@@ -160,7 +171,6 @@ class AuthAction extends GenericAction {
 							this.queries.push(sql.toString());
 						},
 					});
-
 					this.message.push("Securely Logged Out.");
 					this.success = true;
 				}
@@ -170,32 +180,37 @@ class AuthAction extends GenericAction {
 	};
 	testAuth = async () => {
 		const authenticated: types.KeyValue = { value: false };
-		const decodedToken: types.KeyValue | undefined =
-			await functions.decodeJWT(this.parameters.user_jwt);
+		const verified = await functions.verifyJWT(this.parameters.user_jwt);
+		const decodedToken: types.KeyValue | undefined = verified
+			? await functions.decodeJWT(this.parameters.user_jwt)
+			: undefined;
 		if (decodedToken) {
-			const testQuery: types.KeyValue | null = await models.User.findOne({
+			const user: types.KeyValue | null = await models.User.findOne({
 				subQuery: false,
 				raw: true,
 				nest: true,
-				where: {
-					id: { [Op.eq]: decodedToken.user_id },
-					login_token: {
-						[Op.eq]: await functions.decryptHash(
-							decodedToken.login_token,
-						),
-					},
-				},
+				attributes: ["id", "email", "role", "deleted", "login_token"],
+				where: { id: { [Op.eq]: decodedToken.user_id } },
 				limit: 1,
 				logging: (sql: string) => {
 					this.queries.push(sql.toString());
 				},
 			});
-			if (testQuery) {
-				if (testQuery.id == this.parameters.user_id) {
-					authenticated.value = true;
-				}
-			} else {
-				authenticated.value = false;
+			const loginTokenOk =
+				!decodedToken.login_token ||
+				(user &&
+					user.login_token ===
+						(await functions.decryptHash(decodedToken.login_token)));
+			if (
+				user &&
+				user.deleted === 0 &&
+				user.email === decodedToken.email &&
+				Number(user.role) === Number(decodedToken.role) &&
+				loginTokenOk &&
+				(this.parameters.user_id === undefined ||
+					Number(user.id) === Number(this.parameters.user_id))
+			) {
+				authenticated.value = true;
 			}
 		}
 		if (authenticated.value) {

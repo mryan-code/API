@@ -16,6 +16,11 @@ export class User extends Model {
 	declare auth_code_expires: Date;
 	declare timezone: string;
 	declare setup_complete: number;
+	declare role: number;
+	declare login_token_expires: Date;
+	declare visitor_id: string;
+	declare forget_token: string;
+	declare forget_token_expires: Date;
 }
 
 export const initUser = (sequelize: Sequelize) => {
@@ -29,8 +34,10 @@ export const initUser = (sequelize: Sequelize) => {
 			email: {
 				type: DataTypes.STRING,
 				allowNull: false,
+				unique: true,
 			},
 			password: {
+				field: "password_hash",
 				type: DataTypes.STRING,
 				allowNull: false,
 			},
@@ -50,11 +57,13 @@ export const initUser = (sequelize: Sequelize) => {
 				defaultValue: "",
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
 			},
 			modified: {
+				field: "updated_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -89,6 +98,27 @@ export const initUser = (sequelize: Sequelize) => {
 				allowNull: false,
 				defaultValue: 0,
 			},
+			role: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 3,
+			},
+			login_token_expires: {
+				type: DataTypes.DATE,
+				allowNull: true,
+			},
+			visitor_id: {
+				type: DataTypes.STRING(50),
+				allowNull: true,
+			},
+			forget_token: {
+				type: DataTypes.STRING,
+				allowNull: true,
+			},
+			forget_token_expires: {
+				type: DataTypes.DATE,
+				allowNull: true,
+			},
 		},
 		{
 			sequelize,
@@ -96,7 +126,7 @@ export const initUser = (sequelize: Sequelize) => {
 				singular: "User",
 				plural: "User",
 			},
-			tableName: "tbluser",
+			tableName: "tbl_user",
 			timestamps: false,
 			indexes: [
 				{

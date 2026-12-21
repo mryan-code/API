@@ -24,6 +24,14 @@ async function createUser(
 			context.parameters,
 		);
 		if (masterValidation) {
+			// Unified tbl_user: hub scrypt hash, plain-user role. Never let
+			// registration parameters choose a role.
+			context.sqlObject.email = String(context.sqlObject.email).toLowerCase();
+			context.sqlObject.password = await functions.hashPassword(
+				String(context.parameters.password ?? context.sqlObject.password),
+			);
+			context.sqlObject.role = 3;
+			delete context.sqlObject.id;
 			const insertSQL: any = await models.User.create(context.sqlObject, {
 				logging: (sql: string) => {
 					context.queries.push(sql.toString());
@@ -31,15 +39,6 @@ async function createUser(
 			});
 
 			if (insertSQL) {
-				// Insert the new role
-				context.sqlObject = {};
-				context.sqlObject.role_id = 4;
-				context.sqlObject.user_id = insertSQL.id;
-				await models.UserRole.create(context.sqlObject, {
-					logging: (sql: string) => {
-						context.queries.push(sql.toString());
-					},
-				});
 
 				// Insert the new avatar
 				context.sqlObject = {};

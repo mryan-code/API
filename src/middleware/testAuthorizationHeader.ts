@@ -31,6 +31,8 @@ const testAuthorizationHeader = async (
 	};
 	try {
 		let request_user: number | null = null;
+		let request_email: string | null = null;
+		let request_role: number | null = null;
 		let user_jwt: string | null = null;
 		let login_token: string | null = null;
 		// Safely read auth token from body or headers to avoid crashes when req.body is undefined.
@@ -56,12 +58,14 @@ const testAuthorizationHeader = async (
 				const decodedToken: types.KeyValue | undefined =
 					await functions.decodeJWT(user_jwt);
 				if (decodedToken) {
-					request_user = decodedToken.user_id;
+					request_user = Number(decodedToken.user_id);
+					request_email = decodedToken.email;
+					request_role = Number(decodedToken.role);
 					login_token = (await functions.decryptHash(decodedToken.login_token));
 				}
 			}
 		}
-		if (request_user == null || login_token == null) {
+		if (request_user == null || !request_email || request_role == null) {
 			returnValue.message = "Missing authorization credentials!";
 			returnValue.code = 401;
 			returnValue.value = false;
@@ -69,14 +73,27 @@ const testAuthorizationHeader = async (
 		}
 		const userQuery = await models.User.findOne({
 			raw: true,
+			attributes: ["id", "email", "role", "deleted", "login_token"],
 			where: {
 				id: { [Op.eq]: request_user },
-				login_token: { [Op.eq]: login_token },
 			},
 			limit: 1,
 		});
-		if (userQuery) {
+		const loginTokenOk =
+			!login_token ||
+			(userQuery &&
+				userQuery.login_token ===
+					(await functions.decryptHash(login_token)));
+		if (
+			userQuery &&
+			userQuery.deleted === 0 &&
+			userQuery.email === request_email &&
+			Number(userQuery.role) === request_role &&
+			loginTokenOk
+		) {
 			returnValue.value = true;
+			returnValue.user_id = request_user;
+			returnValue.role = request_role;
 			returnValue.code = 200;
 			returnValue.message = "Authorized";
 		} else {

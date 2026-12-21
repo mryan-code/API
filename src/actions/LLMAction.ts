@@ -1956,7 +1956,7 @@ class LLMAction extends GenericAction {
 		this.sqlObject.prompt = prompt;
 		this.sqlObject.response = response;
 		this.sqlObject.mime_type = mime_type;
-		this.sqlObject.base64 = base64;
+		this.sqlObject.base_64 = base64;
 		this.sqlObject.user_id = this.parameters.user_id;
 		const masterValidation = await validation.validateAll(
 			this,

@@ -23,6 +23,7 @@ export const initRequestLog = (sequelize: Sequelize) => {
 				primaryKey: true,
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -63,7 +64,7 @@ export const initRequestLog = (sequelize: Sequelize) => {
 				singular: "RequestLog",
 				plural: "RequestLog",
 			},
-			tableName: "tblrequest_log",
+			tableName: "tbl_request_log",
 			timestamps: false,
 			indexes: [
 				{

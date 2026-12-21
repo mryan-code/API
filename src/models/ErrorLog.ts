@@ -25,6 +25,7 @@ export const initErrorLog = (sequelize: Sequelize) => {
 				primaryKey: true,
 			},
 			created: {
+				field: "created_at",
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW,
@@ -78,7 +79,7 @@ export const initErrorLog = (sequelize: Sequelize) => {
 				singular: "ErrorLog",
 				plural: "ErrorLog",
 			},
-			tableName: "tblerror_log",
+			tableName: "tbl_error_log",
 			timestamps: false,
 			indexes: [
 				{
