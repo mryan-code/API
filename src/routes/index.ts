@@ -35,6 +35,14 @@ routes.get("/get-settings", async (req: Request, res: Response) => {
 	const Action = new actions.AuthAction(req, res, true);
 	await Action.Action();
 });
+routes.post("/forgot-password", async (req: Request, res: Response) => {
+	const Action = new actions.AuthAction(req, res, false);
+	await Action.Action();
+});
+routes.post("/reset-password", async (req: Request, res: Response) => {
+	const Action = new actions.AuthAction(req, res, false);
+	await Action.Action();
+});
 routes.post("/registeration", async (req: Request, res: Response) => {
 	const Action = new actions.AuthAction(req, res, false);
 	await Action.Action();

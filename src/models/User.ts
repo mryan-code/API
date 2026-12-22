@@ -21,6 +21,8 @@ export class User extends Model {
 	declare visitor_id: string;
 	declare forget_token: string;
 	declare forget_token_expires: Date;
+	declare reset_token: string | null;
+	declare reset_date: Date | null;
 }
 
 export const initUser = (sequelize: Sequelize) => {
@@ -116,6 +118,15 @@ export const initUser = (sequelize: Sequelize) => {
 				allowNull: true,
 			},
 			forget_token_expires: {
+				type: DataTypes.DATE,
+				allowNull: true,
+			},
+			reset_token: {
+				type: DataTypes.STRING(8),
+				allowNull: true,
+				unique: true,
+			},
+			reset_date: {
 				type: DataTypes.DATE,
 				allowNull: true,
 			},

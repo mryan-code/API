@@ -29,11 +29,11 @@ closeHTML += `</div>`;
 
 const transporter = nodemailer.createTransport({
 	host: process.env.GMAIL_HOST,
-	port: printInt(process.env.GMAIL_PORT || "465"),
+	port: parseInt(process.env.GMAIL_PORT || "465", 10),
 	secure: true, // true for port 465, false for other ports
 	auth: {
 		user: process.env.GMAIL_USER,
-		pass: process.env.GMAIL_PASS,
+		pass: (process.env.GMAIL_PASSWORD || process.env.GMAIL_PASS || "").replace(/\s+/g, ""),
 	},
 });
 
@@ -254,4 +254,36 @@ async function sendAuthCodeEmail(
 		return returnValue.value;
 	}
 }
-export { sendAuthCodeEmail };
+async function sendPasswordResetEmail(
+	email: string,
+	link: string,
+	expiryMinutes: number,
+) {
+	try {
+		const plain =
+			`Reset your password using this link:\n${link}\n\n` +
+			`The link expires in ${expiryMinutes} minutes. ` +
+			`If you did not request this, ignore this email.\n`;
+		const html =
+			openHTML +
+			brandHTML +
+			`<p>Reset your password using this link:</p>` +
+			`<p><a href="${link}">${link}</a></p>` +
+			`<p>The link expires in <strong>${expiryMinutes}</strong> minutes. ` +
+			`If you did not request this, ignore this email.</p>` +
+			closeHTML;
+		await transporter.sendMail({
+			from: `"Matt Ryan Dev" <${process.env.GMAIL_USER}>`,
+			to: email,
+			subject: "Reset your password",
+			text: plain,
+			html,
+		});
+		return { status: true, message: "Email sent successfully" };
+	} catch (error: any) {
+		console.error("sendPasswordResetEmail error:", error?.message || error);
+		return { status: false, message: "Failed to send email" };
+	}
+}
+
+export { sendAuthCodeEmail, sendPasswordResetEmail };

@@ -234,6 +234,127 @@ class AuthAction extends GenericAction {
 		}
 		return digits.join("");
 	};
+
+	// 8-char alphanumeric token, unique across users (DB unique index backs this up).
+	generateResetToken = async (): Promise<string> => {
+		const chars =
+			"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+		for (let attempt = 0; attempt < 20; attempt++) {
+			let token = "";
+			while (token.length < 8) {
+				token += chars[randomInt(chars.length)];
+			}
+			const clash = await models.User.findOne({
+				where: { reset_token: { [Op.eq]: token } },
+				attributes: ["id"],
+			});
+			if (!clash) return token;
+		}
+		throw new Error("Could not generate a unique reset token.");
+	};
+	resetExpiryMinutes = (): number =>
+		parseInt(process.env.RESET_CODE_EXPIRY_MINUTES || "15", 10) || 15;
+	// Start reset: set reset_token + reset_date, email the reset link.
+	// Always reports success so the endpoint cannot enumerate accounts.
+	forgotPassword = async () => {
+		const email =
+			typeof this.parameters.email === "string"
+				? this.parameters.email.toLowerCase()
+				: "";
+		delete this.parameters.password;
+		if (email && validation.isEmail(email)) {
+			const user = await models.User.findOne({
+				attributes: ["id", "email", "reset_date"],
+				where: {
+					email: { [Op.eq]: email },
+					deleted: { [Op.eq]: 0 },
+				},
+				limit: 1,
+			});
+			// Throttle: one reset email per minute per account.
+			const recent =
+				user?.reset_date &&
+				Date.now() - new Date(user.reset_date).getTime() < 60_000;
+			if (user && !recent) {
+				const token = await this.generateResetToken();
+				await models.User.update(
+					{ reset_token: token, reset_date: new Date() },
+					{ where: { id: { [Op.eq]: user.id } } },
+				);
+				const app =
+					this.parameters.app === "llm-web" ? "llm-web" : "vue";
+				const base =
+					app === "llm-web"
+						? process.env.RESET_LLM_WEB_URL ||
+							"https://llm-web-bice.vercel.app"
+						: process.env.RESET_VUE_URL ||
+							"https://vue-alpha-gray.vercel.app";
+				const link = `${base}/reset-password?reset_token=${token}`;
+				await functions.sendPasswordResetEmail(
+					user.email,
+					link,
+					this.resetExpiryMinutes(),
+				);
+			}
+		}
+		this.message.push(
+			"If that email is registered, a password reset link has been sent.",
+		);
+		this.success = true;
+	};
+	// Complete reset: token identifies the user; set the chosen password
+	// (scrypt, shared with llm-hub) and clear the token.
+	resetPassword = async () => {
+		const token =
+			typeof this.parameters.reset_token === "string"
+				? this.parameters.reset_token
+				: "";
+		const password =
+			typeof this.parameters.password === "string"
+				? this.parameters.password
+				: "";
+		// Never echo credentials back in output.parameters.
+		delete this.parameters.password;
+		delete this.parameters.reset_token;
+		if (!/^[A-Za-z0-9]{8}$/.test(token)) {
+			this.message.push("Invalid or expired reset link.");
+			this.success = false;
+			return;
+		}
+		if (password.length < 8) {
+			this.message.push("Password must be at least 8 characters.");
+			this.success = false;
+			return;
+		}
+		const user = await models.User.findOne({
+			attributes: ["id", "reset_date"],
+			where: {
+				reset_token: { [Op.eq]: token },
+				deleted: { [Op.eq]: 0 },
+			},
+			limit: 1,
+		});
+		const expired =
+			!user?.reset_date ||
+			Date.now() - new Date(user.reset_date).getTime() >
+				this.resetExpiryMinutes() * 60_000;
+		if (!user || expired) {
+			this.message.push("Invalid or expired reset link.");
+			this.success = false;
+			return;
+		}
+		await models.User.update(
+			{
+				password: await functions.hashPassword(password),
+				reset_token: null,
+				reset_date: null,
+				login_token: null,
+			},
+			{ where: { id: { [Op.eq]: user.id } } },
+		);
+		this.message.push("Password updated. You can now log in.");
+		this.success = true;
+	};
 	registerAuth = async () => {
 		if (
 			Object.hasOwn(this.parameters, "email") &&
@@ -267,6 +388,12 @@ class AuthAction extends GenericAction {
 				break;
 			case "test-auth":
 				await this.testAuth();
+				break;
+			case "forgot-password":
+				await this.forgotPassword();
+				break;
+			case "reset-password":
+				await this.resetPassword();
 				break;
 			case "registeration":
 				await this.registerAuth();
