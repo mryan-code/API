@@ -18,7 +18,7 @@ brandHTML += `<div class="logo">`;
 brandHTML += `<img src="https://dev-domain.duckdms.org:45987/img/logo.png" width="70" height="auto" />`;
 brandHTML += `</div>`;
 brandHTML += `<div class="wordmark">`;
-brandHTML += `<h1>Storm Zero</h1>`;
+brandHTML += `<h1>Matt Ryan Dev</h1>`;
 brandHTML += `</div>`;
 brandHTML += `</div>`;
 brandHTML += `<div class="email-body">`;
@@ -28,12 +28,12 @@ closeHTML += `</div>`;
 closeHTML += `</div>`;
 
 const transporter = nodemailer.createTransport({
-	host: "smtp.gmail.com",
-	port: 465,
+	host: process.env.GMAIL_HOST,
+	port: printInt(process.env.GMAIL_PORT || "465"),
 	secure: true, // true for port 465, false for other ports
 	auth: {
-		user: "coded.cortex@gmail.com",
-		pass: "wsyh ujhv jukw tmvp",
+		user: process.env.GMAIL_USER,
+		pass: process.env.GMAIL_PASS,
 	},
 });
 
@@ -223,9 +223,9 @@ async function sendAuthCodeEmail(
 
 		// send mail with defined transport object
 		const info = await transporter.sendMail({
-			from: '"Storm Zero" <coded.cortex@gmail.com>', // sender address
+			from: `"Matt Ryan Dev" <${process.env.GMAIL_USER}>`, // sender address
 			to: email, // list of receivers
-			subject: "Your Storm Zero One-Time Login Code", // Subject line
+			subject: "Your One-Time Login Code", // Subject line
 			text: plain.value, // plain text body
 			html: html.value, // html body
 		});
