@@ -1,4 +1,5 @@
 import * as types from "../types";
+import * as functions from "./index";
 async function slugify(text: string, log: boolean = true) {
 	const returnValue: types.KeyValue = { value: text };
 	try {
@@ -14,6 +15,7 @@ async function slugify(text: string, log: boolean = true) {
 		) {
 			console.error("slugify error: ", error);
 		}
+		await functions.createError(this, error);
 		returnValue.value = null;
 	} finally {
 		return returnValue.value;
@@ -36,6 +38,7 @@ async function fieldSlug(text: string, log: boolean = true) {
 		) {
 			console.error("fieldSlug error: ", error);
 		}
+		await functions.createError(this, error);
 		returnValue.value = null;
 	} finally {
 		return returnValue.value;
@@ -59,6 +62,7 @@ async function titleify(text: string, log: boolean = true) {
 		) {
 			console.error("titleify error: ", error);
 		}
+		await functions.createError(this, error);
 		returnValue.value = null;
 	} finally {
 		return returnValue.value;
@@ -80,7 +84,7 @@ async function renameDialerObject(text: string, log: boolean = true) {
 		);
 
 		// Replace special characters with underscores to separate words
-		// Digits are preserved so names with digits keep numeric suffixes.
+		// Digits are preserved so model names like UserP2 keep numeric suffixes.
 		returnValue.value = returnValue.value.replace(/[^a-zA-Z0-9_]/g, "_");
 
 		// Convert to lowercase
@@ -103,6 +107,7 @@ async function renameDialerObject(text: string, log: boolean = true) {
 		) {
 			console.error("renameDialerObject error: ", error);
 		}
+		await functions.createError(this, error);
 		returnValue.value = null;
 	} finally {
 		return returnValue.value;

@@ -19,6 +19,7 @@ type HelperContext = {
 	callbackURL?: string;
 	// Pagination (e.g. getLeadCallDisposition, getCommunication)
 	page?: types.KeyValue;
+	sequelizeOptions?: types.KeyValue;
 	paginationResult?: types.KeyValue;
 	// Timer for request duration
 	startTimer?: moment.Moment;

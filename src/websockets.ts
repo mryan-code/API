@@ -1,3 +1,4 @@
+import * as functions from "./functions";
 import * as data from "./data";
 import * as types from "./types";
 import * as validation from "./validation";
@@ -8,6 +9,9 @@ import https from "https";
 import net, { Socket } from "net";
 import { glob, readFileSync } from "node:fs";
 import express, { Request, Response, NextFunction } from "express";
+import { Json } from "sequelize/types/utils";
+import * as models from "./models";
+import { Op } from "sequelize";
 import moment from "moment-timezone";
 
 // // dayjs
@@ -337,6 +341,10 @@ const setup = async function (server: Server): Promise<types.KeyValue> {
 				chalk.red(util.inspect(error, { depth: null, colors: true })),
 			);
 		}
+		await functions.createError(
+			null as unknown as types.HelperContext,
+			error as any,
+		);
 	} finally {
 		return returnValue.value;
 	}

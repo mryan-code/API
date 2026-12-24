@@ -1,4 +1,5 @@
 import * as types from "../types";
+import * as functions from "./index";
 async function getIP(log: boolean = true) {
 	const returnValue: types.KeyValue = { value: null };
 	try {
@@ -9,6 +10,7 @@ async function getIP(log: boolean = true) {
 		if (globalThis.globalVars.GLOBAL_DEBUG == "true" && (globalThis.globalVars.GLOBAL_DEBUG_LEVEL == "errors" || globalThis.globalVars.GLOBAL_DEBUG_LEVEL == "warnings" || globalThis.globalVars.GLOBAL_DEBUG_LEVEL == "info")) {
 			console.error("getIP error: ", error);
 		}
+		await functions.createError(this, error);
 		returnValue.value = null;
 	} finally {
 		return returnValue.value;

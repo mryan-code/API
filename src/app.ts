@@ -53,6 +53,7 @@ app.use(jsonParser);
 app.use(urlencodedParser);
 app.use(express.json());
 app.use(middleware.reqParameters);
+// app.use(middleware.logRequest);
 
 // const vapidKeys = {
 // 	publicKey: process.env.PUBLIC_VAPID,
@@ -90,6 +91,7 @@ export const corsOptions = {
 };
 app.use(cors(corsOptions));
 app.options("/{*cors_preflight}", cors(corsOptions));
+// app.use(middleware.cronRequest);
 app.use(routes);
 app.use(middleware.errorRequest);
 app.use(middleware.notFound);
