@@ -1,5 +1,5 @@
 /**
- * Parse a request parameter intended for Sequelize `[Op.in]` filters into a number array.
+ * Parse a request parameter intended for SQL IN filters into a number array.
  *
  * Why this exists:
  * - Express query parsing can produce arrays for repeated params (e.g. `?read=0&read=1` -> ["0","1"]).

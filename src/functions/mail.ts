@@ -119,7 +119,6 @@ const transporter = nodemailer.createTransport({
 // 		) {
 // 			console.error("sendEmail error:", error);
 // 		}
-// 		await functions.createError({} as types.HelperContext, error);
 // 		returnValue.value = { status: false, message: "Failed to send email" };
 // 	} finally {
 // 		return returnValue.value;
@@ -244,7 +243,6 @@ async function sendAuthCodeEmail(
 		) {
 			console.error("sendAuthCodeEmail error:", error);
 		}
-		await functions.createError({} as types.HelperContext, error);
 		returnValue.value = {
 			status: false,
 			message: "Failed to send email",

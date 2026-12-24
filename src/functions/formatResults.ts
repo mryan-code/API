@@ -15,7 +15,7 @@ async function encryptObject(object: types.KeyValue, formatFields: string[] = []
 	if (!object) {
 		return object;
 	}
-	// Convert Sequelize model instance to plain object if needed
+	// Convert ORM model instance to plain object if needed
 	let plainObject = rawObject(object);
 	const formatFieldSet = new Set(formatFields);
 	const encryptedValueCache = new Map<string, unknown>();
@@ -42,13 +42,13 @@ function encryptValueRecursive(value: any, formatFields: Set<string>, encryptedV
 	}
 
 	// Handle objects - encrypt matching fields and recursively process nested values
-	// This handles both plain objects and Sequelize model instances at any nesting level
+	// This handles both plain objects and ORM model instances at any nesting level
 	if (typeof value === "object") {
-		// First, try to convert Sequelize model instance to plain object
-		// This is necessary because Sequelize instances have special methods and need to be converted
+		// First, try to convert ORM model instance to plain object
+		// This is necessary because ORM instances have special methods and need to be converted
 		let plainObject = value;
 		try {
-			// Check if this is a Sequelize model instance by checking for the get method
+			// Check if this is a ORM model instance by checking for the get method
 			if (typeof value.get === "function") {
 				plainObject = value.get({ plain: true });
 			}
@@ -56,7 +56,7 @@ function encryptValueRecursive(value: any, formatFields: Set<string>, encryptedV
 			if (globalThis.globalVars.GLOBAL_DEBUG == "true" && (globalThis.globalVars.GLOBAL_DEBUG_LEVEL == "errors" || globalThis.globalVars.GLOBAL_DEBUG_LEVEL == "warnings" || globalThis.globalVars.GLOBAL_DEBUG_LEVEL == "info")) {
 				console.error("encryptValueRecursive error: ", error);
 			}
-			// If get() fails (e.g., not a Sequelize instance or error during conversion), use the value as-is
+			// If get() fails (e.g., not a ORM instance or error during conversion), use the value as-is
 			plainObject = value;
 		}
 
@@ -98,12 +98,12 @@ function encryptValueRecursive(value: any, formatFields: Set<string>, encryptedV
 	return value;
 }
 
-// Process a single object or array by converting Sequelize instances and recursively encrypting all ID fields
+// Process a single object or array by converting ORM instances and recursively encrypting all ID fields
 // This function handles the initial conversion and delegates to encryptValueRecursive for infinite nesting support
 function encryptArray(results: types.KeyValue, formatFields: Set<string>, encryptedValueCache: Map<string, unknown>, log: boolean = true): types.KeyValue {
 	if (results) {
-		// Convert Sequelize model instance to plain object if needed
-		// This handles the top-level object if it's a Sequelize instance
+		// Convert ORM model instance to plain object if needed
+		// This handles the top-level object if it's a ORM instance
 		results = rawObject(results);
 		// Use one cache for the whole result so repeated IDs only pay encryption cost once.
 		results = encryptValueRecursive(results, formatFields, encryptedValueCache, log);
@@ -115,7 +115,7 @@ function encryptArray(results: types.KeyValue, formatFields: Set<string>, encryp
 //returns an array of objects or if and object is passed in, it returns the object
 async function formatResults(results: types.KeyValue[] | types.KeyValue, formatFields: string[] = [], log: boolean = true) {
 	if (results) {
-		// Convert Sequelize model instance to plain object if needed (for top-level object)
+		// Convert ORM model instance to plain object if needed (for top-level object)
 		results = rawObject(results);
 		const formatFieldSet = new Set(formatFields);
 		const encryptedValueCache = new Map<string, unknown>();

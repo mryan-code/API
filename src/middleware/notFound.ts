@@ -1,5 +1,4 @@
 import { Request, Response, NextFunction } from "express";
-import * as models from "../models";
 import * as types from "../types";
 import * as validation from "../validation";
 import { loadEnv } from "../functions/loadEnv";
